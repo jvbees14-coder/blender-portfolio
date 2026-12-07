@@ -7,8 +7,33 @@
   <meta name="description" content="3D renders and animations created in Blender — modelling, shading, lighting, simulation, geometry nodes, and compositing." />
   <meta property="og:title" content="Jonathan Beesley — 3D Artist" />
   <meta property="og:description" content="3D renders and animations created in Blender." />
-  <meta property="og:image" content="images/Whole Car.png" />
-  <link rel="icon" type="image/png" href="favicon.png">
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://jonathanbeesleyportfolio.com/" />
+  <meta property="og:image" content="https://jonathanbeesleyportfolio.com/images/Whole%20Car_mid.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://jonathanbeesleyportfolio.com/" />
+  <meta name="theme-color" content="#0d0d0f" />
+  <meta name="color-scheme" content="dark" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Jonathan Beesley",
+    "jobTitle": "3D Artist",
+    "url": "https://jonathanbeesleyportfolio.com/",
+    "email": "contact@jonathanbeesleyportfolio.com",
+    "image": "https://jonathanbeesleyportfolio.com/icons/icon-512.png",
+    "knowsAbout": ["Blender", "3D modelling", "Geometry Nodes", "Fluid simulation", "Cloth simulation", "Lighting", "Shading", "Compositing", "Motion tracking"]
+  }
+  </script>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="J. Beesley" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,6 +95,14 @@
     ::selection { background: rgba(142, 147, 196, 0.35); }
 
     a { color: var(--accent); text-decoration: none; }
+
+    .skip-link {
+      position: fixed; left: 1rem; top: -4rem; z-index: 1000;
+      background: var(--fg); color: var(--bg); padding: 0.6rem 1rem;
+      border-radius: 8px; font-weight: 600; text-decoration: none;
+      transition: top 0.2s;
+    }
+    .skip-link:focus { top: 1rem; }
 
     :focus-visible {
       outline: 2px solid var(--accent);
@@ -730,13 +763,14 @@
   <div class="backdrop" aria-hidden="true"></div>
   <div class="progress" id="progress" aria-hidden="true"></div>
 
+  <a class="skip-link" href="#gallery">Skip to work</a>
   <nav class="nav" id="nav">
     <span class="brand">Jonathan Beesley</span>
     <a class="contact-link" href="mailto:contact@jonathanbeesleyportfolio.com">Contact</a>
   </nav>
 
   <header class="hero">
-    <video src="videos/Title.mp4" poster="images/Title_mid.jpg"
+    <video src="videos/Title_mid.mp4" poster="images/Title_mid.jpg"
            autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
     <div class="hero-content" id="heroContent">
       <span class="eyebrow">3D Artist · Blender</span>
@@ -1012,7 +1046,7 @@
     <span>Built with Blender</span>
   </footer>
 
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Media viewer">
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Media viewer" aria-hidden="true">
     <div class="lightbox-ambient" id="lightboxAmbient" aria-hidden="true"></div>
     <div class="lightbox-media" id="lightboxMedia"></div>
     <div class="lightbox-caption" id="lightboxCaption"></div>
@@ -1026,6 +1060,13 @@
 
   <script>
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) {
+      const heroVideo = document.querySelector('.hero video');
+      if (heroVideo) { heroVideo.removeAttribute('autoplay'); heroVideo.pause(); }
+    }
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
 
     /* ----- Nav: translucent blur, hide on scroll down / reveal on scroll up,
              plus a hairline reading-progress bar ----- */
@@ -1234,7 +1275,9 @@
       });
     }
 
+    let lastTrigger = null;
     function openLightbox(index) {
+      if (!lightbox.classList.contains('active')) lastTrigger = document.activeElement;
       currentIndex = (index + works.length) % works.length;
       const item = works[currentIndex];
       lightboxMedia.innerHTML = '';
@@ -1268,19 +1311,28 @@
       lightboxCount.textContent = `${currentIndex + 1} / ${works.length}`;
       preloadNeighbours(currentIndex);
 
+      const wasOpen = lightbox.classList.contains('active');
       lightbox.classList.add('active');
+      lightbox.setAttribute('aria-hidden', 'false');
       document.documentElement.classList.add('lightbox-open');
+      if (!wasOpen) document.querySelector('.lightbox-close').focus();
     }
 
     function closeLightbox() {
       lightbox.classList.remove('active');
+      lightbox.setAttribute('aria-hidden', 'true');
       document.documentElement.classList.remove('lightbox-open');
+      if (lastTrigger && lastTrigger.focus) lastTrigger.focus({ preventScroll: true });
+      lastTrigger = null;
       lightboxMedia.innerHTML = '';
       lightboxAmbient.innerHTML = '';
       currentIndex = -1;
     }
 
     works.forEach((item, i) => {
+      item.setAttribute('role', 'button');
+      item.setAttribute('aria-haspopup', 'dialog');
+      item.setAttribute('aria-label', `${item.dataset.title} — ${item.dataset.desc}. Open ${item.dataset.type === 'video' ? 'video' : 'image'}`);
       item.addEventListener('click', () => openLightbox(i));
       item.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(i); }
@@ -1304,6 +1356,15 @@
       if (e.key === 'Escape') closeLightbox();
       else if (e.key === 'ArrowLeft') openLightbox(currentIndex - 1);
       else if (e.key === 'ArrowRight') openLightbox(currentIndex + 1);
+      else if (e.key === 'Tab') {
+        // keep keyboard focus inside the dialog
+        const f = [...lightbox.querySelectorAll('button, video[controls]')];
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (!lightbox.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
     });
 
     /* ----- Swipe between works on touch ----- */
