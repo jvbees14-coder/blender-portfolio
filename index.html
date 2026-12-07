@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Jonathan Beesley — 3D Artist</title>
   <meta name="description" content="3D renders and animations created in Blender — modelling, shading, lighting, simulation, geometry nodes, and compositing." />
   <meta property="og:title" content="Jonathan Beesley — 3D Artist" />
@@ -458,7 +458,43 @@
     }
 
     @media (max-width: 640px) {
+      :root {
+        --pad-x: 1.25rem;
+        --gap: 14px;
+        --radius: 14px;
+      }
+
       .row { flex-direction: column; }
+
+      /* Nav + hero */
+      .nav { padding-top: 0.95rem; padding-bottom: 0.95rem; }
+      .hero { min-height: 520px; }
+      .hero .eyebrow { letter-spacing: 0.24em; margin-bottom: 1.1rem; }
+      .hero h1 { font-size: clamp(2.3rem, 11vw, 3rem); line-height: 1.05; }
+      .hero .tagline { margin-top: 1.25rem; line-height: 1.65; }
+
+      /* Section rhythm */
+      .section-intro { padding-top: 3.5rem; padding-bottom: 1.75rem; }
+      .gallery .row.feature { margin-block: 0.5rem; }
+      .work figcaption { padding: 1rem 1.1rem; }
+
+      .about { padding-top: 4.5rem; }
+      .about p { margin-bottom: 1.6rem; line-height: 1.7; }
+      .toolkit { gap: 0.6rem; }
+      .toolkit li { padding: 0.5rem 1rem; }
+
+      .contact { padding-top: 5rem; padding-bottom: 5rem; }
+      .contact h2 { margin-bottom: 1.4rem; }
+      .contact .email { overflow-wrap: anywhere; }
+
+      footer {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 0.5rem;
+        padding-top: 1.75rem;
+        padding-bottom: calc(1.75rem + env(safe-area-inset-bottom));
+      }
     }
 
     /* ---------- ABOUT ---------- */
