@@ -1,6 +1,6 @@
 // Minimal service worker: caches the page shell and icons only.
 // Large media is deliberately left to the browser's normal HTTP cache.
-const CACHE = 'jb-shell-v1';
+const CACHE = 'jb-shell-v2';
 const SHELL = ['./', 'index.html', 'favicon.png', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 

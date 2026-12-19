@@ -37,32 +37,46 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="images/Title_mid.jpg">
 
   <style>
+    /* ---------- TOKENS (change values here only) ---------- */
     :root {
       --bg: #0d0d0f;
       --surface: #131316;
       --fg: #f5f5f7;
       --muted: #8b8b93;
-      --accent: #8e93c4;
+      --accent: #8e93c4;            /* links and keyboard focus only */
       --hairline: rgba(255, 255, 255, 0.08);
-      --gap: clamp(8px, 1vw, 14px);
-      --pad-x: clamp(1rem, 4vw, 3.5rem);
-      --radius: 12px;
-      --ease-out: cubic-bezier(0.16, 0.84, 0.28, 1);
+      --scrim: rgba(13, 13, 15, 0.85);
+
       --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
-      --font-body: 'Inter', -apple-system, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+      --font-body: 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif;
+
+      --max: 1600px;
+      --pad-x: clamp(1.25rem, 4vw, 3.5rem);
+      --gap: clamp(10px, 1.2vw, 16px);
+      --radius: 6px;
+      --radius-control: 4px;
+
+      --dur: 0.3s;
+      --ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+      /* the only shadow on the site: under renders in the detail view */
+      --shadow-media: 0 18px 50px -12px rgba(0, 0, 0, 0.7);
     }
 
     * { box-sizing: border-box; }
 
     html { scroll-behavior: smooth; }
-    html.lightbox-open { overflow: hidden; }
+    html.detail-open { overflow: hidden; }
 
     body {
       margin: 0;
       font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.5;
       background: var(--bg);
       color: var(--fg);
       -webkit-font-smoothing: antialiased;
@@ -70,45 +84,69 @@
       overflow-x: clip;
     }
 
-    /* ---------- BACKDROP: ambient glows + film grain ---------- */
-
-    .backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse 55% 40% at 12% 6%, rgba(142, 147, 196, 0.10), transparent 65%),
-        radial-gradient(ellipse 50% 38% at 88% 28%, rgba(111, 159, 240, 0.07), transparent 65%),
-        radial-gradient(ellipse 70% 45% at 50% 105%, rgba(142, 147, 196, 0.08), transparent 70%);
-    }
-
-    .backdrop::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-      opacity: 0.045;
-      mix-blend-mode: overlay;
-    }
-
     ::selection { background: rgba(142, 147, 196, 0.35); }
 
     a { color: var(--accent); text-decoration: none; }
 
+    h1, h2, h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 500;
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+    }
+
+    /* Small uppercase category label (MODELLING · LIGHTING) */
+    .label {
+      display: block;
+      font-family: var(--font-body);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      line-height: 1.3;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
     .skip-link {
       position: fixed; left: 1rem; top: -4rem; z-index: 1000;
       background: var(--fg); color: var(--bg); padding: 0.6rem 1rem;
-      border-radius: 8px; font-weight: 600; text-decoration: none;
-      transition: top 0.2s;
+      border-radius: var(--radius-control); font-weight: 600;
+      transition: top var(--dur) var(--ease);
     }
     .skip-link:focus { top: 1rem; }
 
     :focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 3px;
-      border-radius: 4px;
+      border-radius: var(--radius-control);
     }
+
+    /* ---------- BUTTONS ---------- */
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 9.5rem;
+      padding: 0 1.25rem;
+      border-radius: var(--radius-control);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 500;
+      line-height: 1;
+      transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+    }
+    .btn-solid { background: var(--fg); color: var(--bg); }
+    .btn-solid:hover { background: #ffffff; }
+    .btn-quiet {
+      background: rgba(245, 245, 247, 0.14);
+      color: var(--fg);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+    .btn-quiet:hover { background: rgba(245, 245, 247, 0.24); }
 
     /* ---------- NAV ---------- */
 
@@ -119,676 +157,408 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 1.1rem var(--pad-x);
-      transition: background 0.45s ease, border-color 0.45s ease, padding 0.45s ease, transform 0.45s var(--ease-out);
+      gap: 1rem;
+      padding: 0.9rem var(--pad-x);
       border-bottom: 1px solid transparent;
+      transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
     }
-
-    .nav.hidden { transform: translateY(-101%); }
-
-    .progress {
-      position: fixed;
-      top: 0; left: 0;
-      z-index: 110;
-      width: 100%;
-      height: 2px;
-      background: linear-gradient(90deg, var(--accent), #6f9ff0);
-      transform: scaleX(0);
-      transform-origin: 0 50%;
-      pointer-events: none;
-    }
-
     .nav.scrolled {
-      background: rgba(13, 13, 15, 0.55);
-      -webkit-backdrop-filter: blur(20px) saturate(1.5);
-      backdrop-filter: blur(20px) saturate(1.5);
+      background: rgba(13, 13, 15, 0.82);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
       border-bottom-color: var(--hairline);
-      padding-top: 0.8rem;
-      padding-bottom: 0.8rem;
     }
-
     .nav .brand {
       font-family: var(--font-display);
-      font-size: 0.9rem;
-      font-weight: 600;
+      font-size: 0.95rem;
+      font-weight: 500;
       letter-spacing: -0.01em;
       color: var(--fg);
+      white-space: nowrap;
     }
-
-    .nav .contact-link {
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: var(--muted);
-      transition: color 0.3s ease;
-    }
-
-    .nav .contact-link:hover { color: var(--fg); }
-
-    /* ---------- HERO ---------- */
-
-    .hero {
-      position: relative;
-      height: 100svh;
-      min-height: 560px;
+    .nav ul {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .hero video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      filter: brightness(0.5) saturate(0.9);
-      animation: heroDrift 38s ease-in-out infinite alternate;
-    }
-
-    @keyframes heroDrift {
-      from { transform: scale(1); }
-      to { transform: scale(1.08); }
-    }
-
-    .hero::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(ellipse at center, transparent 0%, rgba(13, 13, 15, 0.45) 100%),
-        linear-gradient(180deg, rgba(13, 13, 15, 0.3) 0%, rgba(13, 13, 15, 0.1) 45%, var(--bg) 100%);
-      pointer-events: none;
-    }
-
-    .hero-content {
-      position: relative;
-      z-index: 2;
-      text-align: center;
-      padding: 0 var(--pad-x);
-      will-change: transform, opacity;
-    }
-
-    .hero .eyebrow {
-      display: block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.32em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 1.4rem;
-    }
-
-    .hero h1 {
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: clamp(2rem, 8.5vw, 6rem);
-      font-weight: 700;
-      letter-spacing: -0.035em;
-      line-height: 1.02;
-    }
-
-    .hero .tagline {
-      margin: 1.5rem auto 0;
-      max-width: 34em;
-      font-size: clamp(0.95rem, 1.4vw, 1.1rem);
-      font-weight: 400;
-      line-height: 1.6;
-      color: rgba(245, 245, 247, 0.72);
-    }
-
-    /* Entrance choreography */
-    .hero .eyebrow,
-    .hero h1,
-    .hero .tagline {
-      opacity: 0;
-      animation: heroRise 1.1s var(--ease-out) forwards;
-    }
-    .hero h1 { animation-delay: 0.18s; }
-    .hero .tagline { animation-delay: 0.36s; }
-
-    @keyframes heroRise {
-      from { opacity: 0; transform: translateY(26px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .scroll-cue {
-      position: absolute;
-      bottom: 2.2rem;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 2;
-      width: 1px;
-      height: 52px;
-      overflow: hidden;
-    }
-
-    .scroll-cue::before {
-      content: '';
-      display: block;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(to bottom, transparent, rgba(245, 245, 247, 0.7));
-      animation: cueDrop 2.2s var(--ease-out) infinite;
-    }
-
-    @keyframes cueDrop {
-      0% { transform: translateY(-100%); }
-      55% { transform: translateY(0); }
-      100% { transform: translateY(100%); }
-    }
-
-    /* ---------- SECTION INTRO ---------- */
-
-    .section-intro {
-      max-width: 1680px;
-      margin: 0 auto;
-      padding: clamp(4rem, 9vw, 8rem) var(--pad-x) clamp(2.2rem, 4vw, 3.5rem);
-    }
-
-    .section-intro .eyebrow {
-      display: block;
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.3em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 0.9rem;
-    }
-
-    .section-intro h2 {
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: clamp(2rem, 4.5vw, 3.6rem);
-      font-weight: 700;
-      letter-spacing: -0.03em;
-    }
-
-    /* ---------- GALLERY ---------- */
-
-    .gallery {
-      max-width: 1680px;
-      margin: 0 auto;
-      padding: 0 var(--pad-x);
-      display: flex;
-      flex-direction: column;
-      gap: var(--gap);
-    }
-
-    .row {
-      display: flex;
-      gap: var(--gap);
-    }
-
-    .work {
-      /* width proportional to --ar -> equal heights per row; a --ar that
-         differs from the media's natural ratio deliberately crops it to
-         vary sizes within a row (lightbox always shows the full frame) */
-      flex: var(--ar) 1 0%;
-      position: relative;
-      margin: 0;
-      overflow: hidden;
-      border-radius: var(--radius);
-      background: var(--surface);
-      box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.7);
-      cursor: pointer;
-    }
-
-    .work img,
-    .work video {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: var(--ar);
-      object-fit: cover;
-      filter: brightness(0.96);
-      transition:
-        transform 0.9s var(--ease-out) 0.06s,
-        filter 0.9s var(--ease-out) 0.06s;
-    }
-
-    .work:hover img,
-    .work:hover video {
-      transform: scale(1.035);
-      filter: brightness(1.06);
-    }
-
-    .work figcaption {
-      position: absolute;
-      inset: auto 0 0 0;
-      padding: 2.4rem 1.3rem 1.1rem;
-      background: linear-gradient(to top, rgba(10, 10, 13, 0.82), rgba(10, 10, 13, 0.35) 55%, transparent);
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.5s ease 0.08s, transform 0.5s var(--ease-out) 0.08s;
-      pointer-events: none;
-    }
-
-    .work:hover figcaption,
-    .work:focus-visible figcaption {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .work figcaption h3 {
-      margin: 0 0 0.15rem;
-      font-family: var(--font-display);
-      font-size: 0.95rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    .work figcaption p {
-      margin: 0;
-      font-size: 0.78rem;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      color: rgba(245, 245, 247, 0.65);
-    }
-
-    /* Editorial details: index number + accent rule on hover */
-    .work .idx {
-      position: absolute;
-      top: 1rem;
-      left: 1.15rem;
-      font-family: var(--font-display);
-      font-size: 0.7rem;
-      font-weight: 600;
-      letter-spacing: 0.16em;
-      color: rgba(245, 245, 247, 0.8);
-      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
-      opacity: 0;
-      transition: opacity 0.5s ease 0.08s;
-      pointer-events: none;
-    }
-
-    .work:hover .idx,
-    .work:focus-visible .idx { opacity: 1; }
-
-    .work figcaption::before {
-      content: '';
-      display: block;
-      width: 26px;
-      height: 2px;
-      margin-bottom: 0.6rem;
-      background: var(--accent);
-      transform: scaleX(0);
-      transform-origin: left;
-      transition: transform 0.55s var(--ease-out) 0.15s;
-    }
-
-    .work:hover figcaption::before,
-    .work:focus-visible figcaption::before { transform: scaleX(1); }
-
-    /* Feature rows: extra vertical space for a chapter beat, still contained */
-    .row.feature {
-      margin-block: clamp(1.2rem, 4vw, 3rem);
-    }
-
-    .gallery .row.feature:first-child { margin-top: 0; }
-
-    /* LoD: soften the low-res placeholder until the mid-res tier arrives */
-    .work img.lod {
-      filter: brightness(0.96) blur(12px);
-      transform: scale(1.04);
-    }
-
-    /* Touch devices: captions, index numbers, and rules always visible */
-    @media (hover: none) {
-      .work figcaption {
-        opacity: 1;
-        transform: none;
-      }
-      .work .idx { opacity: 1; }
-      .work figcaption::before { transform: scaleX(1); }
-    }
-
-    /* Scroll reveal */
-    .work.reveal {
-      opacity: 0;
-      transform: translateY(26px);
-    }
-
-    .work.reveal.in-view {
-      opacity: 1;
-      transform: translateY(0);
-      transition:
-        opacity 0.9s ease var(--delay, 0s),
-        transform 0.9s var(--ease-out) var(--delay, 0s);
-    }
-
-    @media (max-width: 640px) {
-      :root {
-        --pad-x: 1.25rem;
-        --gap: 14px;
-        --radius: 14px;
-      }
-
-      .row { flex-direction: column; }
-
-      /* Nav + hero */
-      .nav { padding-top: 0.95rem; padding-bottom: 0.95rem; }
-      .hero { min-height: 520px; }
-      .hero .eyebrow { letter-spacing: 0.24em; margin-bottom: 1.1rem; }
-      .hero h1 { font-size: clamp(2.3rem, 11vw, 3rem); line-height: 1.05; }
-      .hero .tagline { margin-top: 1.25rem; line-height: 1.65; }
-
-      /* Section rhythm */
-      .section-intro { padding-top: 3.5rem; padding-bottom: 1.75rem; }
-      .gallery .row.feature { margin-block: 0.5rem; }
-      .work figcaption { padding: 1rem 1.1rem; }
-
-      .about { padding-top: 4.5rem; }
-      .about p { margin-bottom: 1.6rem; line-height: 1.7; }
-      .toolkit { gap: 0.6rem; }
-      .toolkit li { padding: 0.5rem 1rem; }
-
-      .contact { padding-top: 5rem; padding-bottom: 5rem; }
-      .contact h2 { margin-bottom: 1.4rem; }
-      .contact .email { overflow-wrap: anywhere; }
-
-      footer {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        gap: 0.5rem;
-        padding-top: 1.75rem;
-        padding-bottom: calc(1.75rem + env(safe-area-inset-bottom));
-      }
-    }
-
-    /* ---------- ABOUT ---------- */
-
-    .about {
-      max-width: 760px;
-      margin: 0 auto;
-      padding: clamp(5rem, 10vw, 8rem) var(--pad-x) 0;
-      text-align: center;
-    }
-
-    .about .eyebrow {
-      display: block;
-      font-family: var(--font-display);
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.3em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 0.9rem;
-    }
-
-    .about h2 {
-      margin: 0 0 1.2rem;
-      font-family: var(--font-display);
-      font-size: clamp(1.6rem, 3vw, 2.3rem);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .about p {
-      margin: 0 auto 2rem;
-      max-width: 38em;
-      font-size: clamp(0.95rem, 1.3vw, 1.05rem);
-      line-height: 1.75;
-      color: rgba(245, 245, 247, 0.75);
-    }
-
-    .toolkit {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0.5rem;
+      gap: clamp(1rem, 2.5vw, 2rem);
       margin: 0;
       padding: 0;
       list-style: none;
     }
+    .nav ul a {
+      display: inline-block;
+      padding: 0.35rem 0;
+      font-size: 0.875rem;
+      color: rgba(245, 245, 247, 0.72);
+      transition: color var(--dur) var(--ease);
+    }
+    .nav ul a:hover { color: var(--fg); }
 
-    .toolkit li {
-      font-family: var(--font-display);
-      font-size: 0.74rem;
-      font-weight: 500;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      border: 1px solid var(--hairline);
-      background: rgba(255, 255, 255, 0.03);
-      border-radius: 999px;
-      padding: 0.42rem 0.95rem;
-      white-space: nowrap;
+    /* ---------- 1. OPENING: one full-screen piece ---------- */
+
+    .opening {
+      position: relative;
+      height: 100svh;
+      min-height: 520px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .opening video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .opening::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg,
+        rgba(13, 13, 15, 0.45) 0%, rgba(13, 13, 15, 0) 22%,
+        rgba(13, 13, 15, 0.1) 50%, var(--scrim) 88%, var(--bg) 100%);
+      pointer-events: none;
+    }
+    .opening-copy {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 0 var(--pad-x) clamp(3.5rem, 11vh, 7rem);
+    }
+    .opening h1 { font-size: clamp(2.25rem, 6vw, 4.5rem); }
+    .opening p {
+      margin: 0.9rem 0 0;
+      font-size: clamp(0.95rem, 1.3vw, 1.0625rem);
+      color: rgba(245, 245, 247, 0.82);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-top: 1.75rem;
     }
 
-    /* ---------- CONTACT ---------- */
+    /* ---------- 2. FEATURED: a full screen each ---------- */
+
+    .feature {
+      position: relative;
+      height: 100svh;
+      min-height: 520px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .feature-media { position: absolute; inset: 0; }
+    .feature-media img,
+    .feature-media video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .feature::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 45%;
+      background: linear-gradient(to top, var(--scrim), rgba(13, 13, 15, 0));
+      pointer-events: none;
+    }
+    .feature-copy {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 var(--pad-x) clamp(2.5rem, 8vh, 5rem);
+    }
+    .feature .label { color: rgba(245, 245, 247, 0.78); }
+    .feature h2 {
+      margin: 0.6rem 0 1.4rem;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+    }
+
+    /* Portrait screens: show the whole frame, copy underneath */
+    @media (max-aspect-ratio: 1/1) {
+      .feature { display: block; height: auto; min-height: 0; background: var(--bg); }
+      .feature-media { position: relative; aspect-ratio: var(--ar); }
+      .feature::after { display: none; }
+      .feature-copy { padding-top: 1.25rem; padding-bottom: 3.5rem; }
+      .feature .label { color: var(--muted); }
+    }
+
+    /* ---------- 3. GRID: pure image, caption below ---------- */
+
+    .section-head {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: clamp(4.5rem, 9vw, 7.5rem) var(--pad-x) clamp(1.75rem, 3vw, 2.5rem);
+    }
+    .section-head h2 {
+      margin-top: 0.6rem;
+      font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+    }
+
+    .grid {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 var(--pad-x);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(1.75rem, 3vw, 2.5rem);
+    }
+    .row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--gap);
+    }
+    .work {
+      /* width proportional to --ar gives equal image heights per row */
+      flex: var(--ar) 1 0%;
+      min-width: 0;
+      margin: 0;
+    }
+    .work-media {
+      display: block;
+      aspect-ratio: var(--ar);
+      overflow: hidden;
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .work-media img,
+    .work-media video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.9;
+      transition: opacity var(--dur) var(--ease);
+    }
+    .work-media:hover img, .work-media:hover video,
+    .work-media:focus-visible img, .work-media:focus-visible video { opacity: 1; }
+
+    .work figcaption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.15rem 1rem;
+      margin-top: 0.65rem;
+    }
+    .work figcaption h3 {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 500;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+    .work figcaption p {
+      margin: 0;
+      font-size: 0.6875rem;
+      font-weight: 500;
+      line-height: 1.3;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    @media (max-width: 640px) {
+      .row { flex-direction: column; gap: clamp(1.75rem, 3vw, 2.5rem); }
+      .work { width: 100%; flex: none; }
+    }
+
+    /* ---------- 5. ABOUT ---------- */
+
+    .about {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: clamp(6rem, 12vw, 10rem) var(--pad-x) 0;
+    }
+    .about h2 {
+      margin: 0.6rem 0 1.25rem;
+      font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+    }
+    .about p {
+      margin: 0;
+      max-width: 36em;
+      font-size: clamp(1rem, 1.3vw, 1.0625rem);
+      line-height: 1.6;
+      color: rgba(245, 245, 247, 0.8);
+    }
+    .toolkit {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.5rem;
+      margin: 2rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    /* ---------- 6. CONTACT + FOOTER ---------- */
 
     .contact {
-      max-width: 1680px;
+      max-width: 760px;
       margin: 0 auto;
-      padding: clamp(6rem, 13vw, 11rem) var(--pad-x);
-      text-align: center;
+      padding: clamp(5rem, 10vw, 8rem) var(--pad-x) clamp(6rem, 12vw, 10rem);
     }
-
     .contact h2 {
-      width: fit-content;
-      margin: 0 auto 1.6rem;
-      font-family: var(--font-display);
-      font-size: clamp(2.6rem, 7vw, 5.4rem);
-      font-weight: 700;
-      letter-spacing: -0.035em;
-      line-height: 1.05;
-      background: linear-gradient(90deg, var(--fg) 0%, #6f9ff0 55%, var(--accent) 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      -webkit-text-fill-color: transparent;
+      margin: 0.6rem 0 1.5rem;
+      font-size: clamp(2.25rem, 6vw, 4.5rem);
     }
-
     .contact .email {
-      display: inline-block;
-      font-size: clamp(1rem, 2vw, 1.25rem);
+      font-size: clamp(1.0625rem, 2vw, 1.25rem);
       font-weight: 500;
-      color: var(--fg);
-      padding-bottom: 0.3rem;
-      background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 100% / 0% 1.5px;
-      transition: background-size 0.5s var(--ease-out), color 0.3s ease, transform 0.35s var(--ease-out);
-      will-change: transform;
+      overflow-wrap: anywhere;
+      text-decoration: underline;
+      text-decoration-color: transparent;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.3em;
+      transition: text-decoration-color var(--dur) var(--ease);
     }
-
-    .contact .email:hover {
-      background-size: 100% 1.5px;
-      color: var(--accent);
-    }
-
-    /* ---------- FOOTER ---------- */
+    .contact .email:hover { text-decoration-color: currentColor; }
 
     footer {
-      border-top: 1px solid var(--hairline);
-      padding: 2.2rem var(--pad-x);
       display: flex;
-      justify-content: space-between;
-      gap: 1rem;
       flex-wrap: wrap;
-      font-size: 0.8rem;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      padding: 2rem var(--pad-x) calc(2rem + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--hairline);
+      font-size: 0.8125rem;
       color: var(--muted);
     }
 
-    /* ---------- CURSOR PILL ---------- */
+    /* ---------- 4. PIECE DETAIL ---------- */
 
-    .cursor-pill {
-      position: fixed;
-      top: 0; left: 0;
-      z-index: 150;
-      padding: 0.5rem 0.95rem;
-      border-radius: 999px;
-      background: rgba(245, 245, 247, 0.92);
-      color: #0d0d0f;
-      font-family: var(--font-display);
-      font-size: 0.7rem;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      white-space: nowrap;
-      pointer-events: none;
-      opacity: 0;
-      transform: translate(-50%, -50%) scale(0.6);
-      transition: opacity 0.25s ease, transform 0.25s var(--ease-out);
-    }
-
-    .cursor-pill.on {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
-    }
-
-    body.pill-live .work { cursor: none; }
-
-    /* ---------- LIGHTBOX ---------- */
-
-    .lightbox {
+    .detail {
       position: fixed;
       inset: 0;
       z-index: 200;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--bg);
+      opacity: 0;
+      transition: opacity var(--dur) var(--ease);
+    }
+    .detail[hidden] { display: none; }
+    .detail.open { opacity: 1; }
+
+    .detail-bar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      background: rgba(9, 9, 11, 0.9);
-      -webkit-backdrop-filter: blur(22px);
-      backdrop-filter: blur(22px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.35s ease;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.5rem var(--pad-x);
+      background: rgba(13, 13, 15, 0.86);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--hairline);
     }
-
-    .lightbox.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    /* Ambient glow: a heavily blurred copy of the work lights the backdrop */
-    .lightbox-ambient {
-      position: absolute;
-      inset: 0;
-      overflow: hidden;
-      pointer-events: none;
-    }
-
-    .lightbox-ambient img,
-    .lightbox-ambient video {
-      position: absolute;
-      inset: -10%;
-      width: 120%;
-      height: 120%;
-      object-fit: cover;
-      filter: blur(90px) saturate(1.4) brightness(0.7);
-      opacity: 0;
-      transition: opacity 0.8s ease;
-    }
-
-    .lightbox.active .lightbox-ambient img,
-    .lightbox.active .lightbox-ambient video { opacity: 0.5; }
-
-    .lightbox-count {
-      position: absolute;
-      top: 1.75rem;
-      left: 1.6rem;
-      font-family: var(--font-display);
-      font-size: 0.78rem;
+    .detail-bar button {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 0.75rem;
+      border: 0;
+      border-radius: var(--radius-control);
+      background: transparent;
+      color: rgba(245, 245, 247, 0.78);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
       font-weight: 500;
-      letter-spacing: 0.18em;
-      color: rgba(245, 245, 247, 0.7);
-    }
-
-    .lightbox-media {
-      position: relative;
-      z-index: 1;
-      max-width: min(92vw, 1600px);
-      max-height: 78vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .lightbox-media img,
-    .lightbox-media video {
-      max-width: 100%;
-      max-height: 78vh;
-      border-radius: 10px;
-      box-shadow: 0 40px 120px -30px rgba(0, 0, 0, 0.9);
-      transform: scale(0.985);
-      opacity: 0;
-      transition: transform 0.4s var(--ease-out), opacity 0.4s ease;
-    }
-
-    .lightbox.active .lightbox-media img,
-    .lightbox.active .lightbox-media video {
-      transform: scale(1);
-      opacity: 1;
-    }
-
-    .lightbox-caption {
-      position: relative;
-      z-index: 1;
-      margin-top: 1.3rem;
-      text-align: center;
-      padding: 0 1rem;
-    }
-
-    .lightbox-caption h3 {
-      margin: 0 0 0.2rem;
-      font-family: var(--font-display);
-      font-size: 1rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    .lightbox-caption p {
-      margin: 0;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .lightbox button {
-      position: absolute;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 44px;
-      height: 44px;
-      border: 1px solid var(--hairline);
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--fg);
-      font-size: 1.1rem;
-      line-height: 1;
       cursor: pointer;
-      transition: background 0.3s ease, border-color 0.3s ease, transform 0.4s var(--ease-out);
+      transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+    }
+    .detail-bar button:hover { color: var(--fg); background: rgba(255, 255, 255, 0.06); }
+    .detail-bar .pager { display: flex; align-items: center; gap: 0.25rem; }
+    .detail-bar .pager .label { padding: 0 0.5rem; min-width: 4.5em; text-align: center; }
+
+    .detail-body {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: clamp(1.5rem, 4vw, 3rem) var(--pad-x) clamp(4rem, 8vw, 6rem);
+    }
+    .detail-stage { display: flex; justify-content: center; }
+    .detail-stage img,
+    .detail-stage video {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow-media);
     }
 
-    .lightbox button:hover {
-      background: rgba(255, 255, 255, 0.14);
-      border-color: rgba(255, 255, 255, 0.2);
+    .detail-head {
+      max-width: 46rem;
+      margin: clamp(2rem, 4vw, 3rem) auto 0;
+      text-align: center;
+    }
+    .detail-head h2 {
+      margin-top: 0.6rem;
+      font-size: clamp(1.75rem, 4vw, 3rem);
+    }
+    .detail-head a {
+      display: inline-block;
+      margin-top: 1.1rem;
+      padding: 0.35rem 0;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      text-decoration: underline;
+      text-decoration-color: transparent;
+      text-underline-offset: 0.3em;
+      transition: text-decoration-color var(--dur) var(--ease);
+    }
+    .detail-head a:hover { text-decoration-color: currentColor; }
+
+    /* Breakdown tiles alternate sides (wireframe, clay, final, node graph) */
+    .breakdowns { margin-top: clamp(4rem, 8vw, 6.5rem); }
+    .breakdowns[hidden] { display: none; }
+    .breakdowns > .label { text-align: center; margin-bottom: clamp(2rem, 4vw, 3rem); }
+    .bd-list { display: flex; flex-direction: column; gap: clamp(3rem, 6vw, 5rem); }
+    .bd {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      align-items: center;
+      gap: clamp(1.5rem, 4vw, 3.5rem);
+      margin: 0;
+    }
+    .bd:nth-child(even) { grid-template-columns: 2fr 3fr; }
+    .bd:nth-child(even) img { order: 2; }
+    .bd img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow-media);
+    }
+    .bd figcaption h3 { margin-top: 0.5rem; font-size: clamp(1.25rem, 2vw, 1.6rem); }
+    .bd figcaption p { margin: 0.75rem 0 0; line-height: 1.6; color: rgba(245, 245, 247, 0.8); }
+
+    @media (max-width: 768px) {
+      .bd, .bd:nth-child(even) { grid-template-columns: 1fr; }
+      .bd:nth-child(even) img { order: 0; }
     }
 
-    .lightbox-close { top: 1.4rem; right: 1.4rem; }
-    .lightbox-close:hover { transform: rotate(90deg); }
-    .lightbox-prev { left: 1.2rem; top: 50%; transform: translateY(-50%); }
-    .lightbox-next { right: 1.2rem; top: 50%; transform: translateY(-50%); }
-
-    @media (max-width: 640px) {
-      .lightbox-prev, .lightbox-next { display: none; }
+    @media (max-width: 400px) {
+      .nav .brand { font-size: 0.875rem; }
+      .nav { gap: 0.75rem; }
+      .nav ul { gap: 0.7rem; }
+      .nav ul a { font-size: 0.8125rem; }
+      .detail-close-text { display: none; }
     }
 
     /* ---------- REDUCED MOTION ---------- */
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .work.reveal { opacity: 1; transform: none; }
-      .work img, .work video,
-      .work:hover img, .work:hover video { transition: none; transform: none; }
-      .scroll-cue::before { animation: none; }
-      .hero-content { transform: none !important; }
-      .hero video { animation: none; }
-      .hero .eyebrow, .hero h1, .hero .tagline { animation: none; opacity: 1; }
-      .cursor-pill { display: none; }
-      .contact .email { transform: none !important; }
-      .nav { transition: background 0.45s ease, border-color 0.45s ease; }
+      *, *::before, *::after { transition-duration: 0s !important; }
     }
   </style>
 
@@ -796,428 +566,296 @@
 </head>
 <body>
 
-  <div class="backdrop" aria-hidden="true"></div>
-  <div class="progress" id="progress" aria-hidden="true"></div>
+  <a class="skip-link" href="#work">Skip to work</a>
 
-  <a class="skip-link" href="#gallery">Skip to work</a>
-  <nav class="nav" id="nav">
-    <span class="brand">Jonathan Beesley</span>
-    <a class="contact-link" href="mailto:contact@jonathanbeesleyportfolio.com">Contact</a>
+  <nav class="nav" id="nav" aria-label="Primary">
+    <a class="brand" href="#top">Jonathan Beesley</a>
+    <ul>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
   </nav>
 
-  <header class="hero">
-    <video src="videos/Title_mid.mp4" poster="images/Title_mid.jpg"
+  <header class="opening" id="top">
+    <video src="videos/Title_mid.mp4" poster="images/Title_mid.jpg" width="1600" height="900"
            autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
-    <div class="hero-content" id="heroContent">
-      <span class="eyebrow">3D Artist · Blender</span>
+    <div class="opening-copy">
       <h1>Jonathan Beesley</h1>
-      <p class="tagline">Renders and animations built in Blender — modelling, shading, lighting, simulation, geometry nodes, and compositing.</p>
+      <p>3D artist — renders and animation built in Blender.</p>
+      <div class="actions">
+        <a class="btn btn-solid" href="#work">View work</a>
+        <a class="btn btn-quiet" href="#contact">Contact</a>
+      </div>
     </div>
-    <div class="scroll-cue" aria-hidden="true"></div>
   </header>
 
-  <div class="section-intro">
-    <span class="eyebrow">Selected Work</span>
-    <h2>Stills &amp; Motion</h2>
-  </div>
+  <main id="work">
 
-  <main class="gallery" id="gallery">
+    <section class="feature" style="--ar: 1.7778" aria-labelledby="feature-fire-simulation">
+      <div class="feature-media"><img src="images/fire_beauty_v01_mid.jpg" srcset="images/fire_beauty_v01_lowres.png 384w, images/fire_beauty_v01_mid.jpg 1600w" sizes="100vw" width="1600" height="900" alt="Fire simulation beauty render" loading="lazy" decoding="async"></div>
+      <div class="feature-copy">
+        <span class="label">Fluid Sim · Shading</span>
+        <h2 id="feature-fire-simulation">Fire Simulation</h2>
+        <a class="btn btn-quiet" href="#/fire-simulation" data-slug="fire-simulation" data-type="img" data-title="Fire Simulation" data-desc="Fluid Sim · Shading" data-preview="images/fire_beauty_v01_mid.jpg" data-pw="1600" data-full="images/fire_beauty_v01.png" data-w="2560" data-h="1440" data-alt="Fire simulation beauty render">View piece</a>
+      </div>
+    </section>
+    <section class="feature" style="--ar: 1.7778" aria-labelledby="feature-motion-tracking">
+      <div class="feature-media"><video data-src="videos/Motion%20Tracking_mid.mp4#t=0.1" muted loop playsinline preload="none" width="1280" height="720" aria-hidden="true"></video></div>
+      <div class="feature-copy">
+        <span class="label">VFX · Modelling</span>
+        <h2 id="feature-motion-tracking">Motion Tracking</h2>
+        <a class="btn btn-quiet" href="#/motion-tracking" data-slug="motion-tracking" data-type="video" data-title="Motion Tracking" data-desc="VFX · Modelling" data-preview="videos/Motion%20Tracking_mid.mp4" data-pw="1280" data-full="videos/Motion%20Tracking.mp4" data-w="2560" data-h="1440">View piece</a>
+      </div>
+    </section>
+    <section class="feature" style="--ar: 2.3704" aria-labelledby="feature-car-rendering">
+      <div class="feature-media"><img src="images/Whole%20Car_mid.jpg" srcset="images/Whole%20Car_lowres.png 640w, images/Whole%20Car_mid.jpg 2560w" sizes="100vw" width="2560" height="1080" alt="Studio render of a full car model" loading="lazy" decoding="async"></div>
+      <div class="feature-copy">
+        <span class="label">Modelling · Lighting</span>
+        <h2 id="feature-car-rendering">Car Rendering</h2>
+        <a class="btn btn-quiet" href="#/car-rendering" data-slug="car-rendering" data-type="img" data-title="Car Rendering" data-desc="Modelling · Lighting" data-preview="images/Whole%20Car_mid.jpg" data-pw="2560" data-full="images/Whole%20Car.png" data-w="2560" data-h="1080" data-alt="Studio render of a full car model">View piece</a>
+      </div>
+    </section>
 
-    <!-- Feature: ultrawide cinematic band -->
-    <div class="row feature">
-      <figure class="work" style="--ar: 2.3704" tabindex="0"
-              data-full="images/Whole Car.png" data-type="img"
-              data-title="Car Rendering" data-desc="Modelling · Lighting">
-        <img src="images/Whole Car_lowres.png" data-mid="images/Whole Car_mid.jpg" class="lod" width="2560" height="1080"
-             alt="Studio render of a full car model" loading="eager" decoding="async" />
-        <figcaption><h3>Car Rendering</h3><p>Modelling · Lighting</p></figcaption>
-      </figure>
-    </div>
+    <section aria-labelledby="all-work">
+      <div class="section-head">
+        <span class="label">Selected work</span>
+        <h2 id="all-work">Stills &amp; Motion</h2>
+      </div>
+      <div class="grid">
 
-    <div class="row">
-      <figure class="work" style="--ar: 2.1" tabindex="0"
-              data-full="videos/Fireball.mp4" data-type="video"
-              data-title="Fireball Animation" data-desc="Fluid Sim · Shading">
-        <video src="videos/Fireball_lowres.mp4" data-mid="videos/Fireball_mid.mp4" muted loop playsinline preload="metadata"></video>
-        <figcaption><h3>Fireball Animation</h3><p>Fluid Sim · Shading</p></figcaption>
-      </figure>
-      <figure class="work" style="--ar: 1.3" tabindex="0"
-              data-full="images/Fancy Donut.png" data-type="img"
-              data-title="Fancy Donuts" data-desc="Modelling · Geometry Nodes">
-        <img src="images/Fancy Donut_lowres.png" data-mid="images/Fancy Donut_mid.jpg" class="lod" width="1600" height="900"
-             alt="Stylised donut render" loading="lazy" decoding="async" />
-        <figcaption><h3>Fancy Donuts</h3><p>Modelling · Geometry Nodes</p></figcaption>
-      </figure>
-    </div>
+      <div class="row">
+        <figure class="work" style="--ar: 2.1">
+          <a class="work-media" href="#/fireball" data-slug="fireball" data-type="video" data-title="Fireball Animation" data-desc="Fluid Sim · Shading" data-preview="videos/Fireball_mid.mp4" data-pw="1280" data-full="videos/Fireball.mp4" data-w="2560" data-h="1440" aria-label="Fireball Animation (animation)"><video data-src="videos/Fireball_lowres.mp4#t=0.1" data-mid="videos/Fireball_mid.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></a>
+          <figcaption><h3>Fireball Animation</h3><p>Fluid Sim · Shading</p></figcaption>
+        </figure>
+        <figure class="work" style="--ar: 1.3">
+          <a class="work-media" href="#/fancy-donuts" data-slug="fancy-donuts" data-type="img" data-title="Fancy Donuts" data-desc="Modelling · Geometry Nodes" data-preview="images/Fancy%20Donut_mid.jpg" data-pw="1600" data-full="images/Fancy%20Donut.png" data-w="2560" data-h="1440" data-alt="Stylised donut render"><img src="images/Fancy%20Donut_mid.jpg" srcset="images/Fancy%20Donut_lowres.png 384w, images/Fancy%20Donut_mid.jpg 1600w" sizes="(max-width: 640px) 100vw, 50vw" width="1600" height="900" alt="Stylised donut render" loading="lazy" decoding="async"></a>
+          <figcaption><h3>Fancy Donuts</h3><p>Modelling · Geometry Nodes</p></figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <figure class="work" style="--ar: 0.7048">
+          <a class="work-media" href="#/forest" data-slug="forest" data-type="img" data-title="Forest" data-desc="Modelling · Lighting" data-preview="images/Forest_mid.jpg" data-pw="1480" data-full="images/Forest.png" data-w="1480" data-h="2100" data-alt="Atmospheric forest scene"><img src="images/Forest_mid.jpg" srcset="images/Forest_lowres.png 370w, images/Forest_mid.jpg 1480w" sizes="(max-width: 640px) 100vw, 34vw" width="1480" height="2100" alt="Atmospheric forest scene" loading="lazy" decoding="async"></a>
+          <figcaption><h3>Forest</h3><p>Modelling · Lighting</p></figcaption>
+        </figure>
+        <figure class="work" style="--ar: 1.7778">
+          <a class="work-media" href="#/spider" data-slug="spider" data-type="video" data-title="Spider" data-desc="Modelling · Animation" data-preview="videos/Spider_mid.mp4" data-pw="1280" data-full="videos/Spider.mp4" data-w="2560" data-h="1440" aria-label="Spider (animation)"><video data-src="videos/Spider_lowres.mp4#t=0.1" data-mid="videos/Spider_mid.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></a>
+          <figcaption><h3>Spider</h3><p>Modelling · Animation</p></figcaption>
+        </figure>
+        <figure class="work" style="--ar: 0.8">
+          <a class="work-media" href="#/structure" data-slug="structure" data-type="img" data-title="Structure" data-desc="Geometry Nodes · Lighting" data-preview="images/Structure_mid.jpg" data-pw="1600" data-full="images/Structure.png" data-w="4000" data-h="5000" data-alt="Abstract architectural structure"><img src="images/Structure_mid.jpg" srcset="images/Structure_lowres.png 400w, images/Structure_mid.jpg 1600w" sizes="(max-width: 640px) 100vw, 34vw" width="1600" height="2000" alt="Abstract architectural structure" loading="lazy" decoding="async"></a>
+          <figcaption><h3>Structure</h3><p>Geometry Nodes · Lighting</p></figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <figure class="work" style="--ar: 1.3">
+          <a class="work-media" href="#/car-paint" data-slug="car-paint" data-type="img" data-title="Car Paint" data-desc="Modelling · Compositing" data-preview="images/Paint_mid.jpg" data-pw="1600" data-full="images/Paint.png" data-w="2560" data-h="1440" data-alt="Car paint material study"><img src="images/Paint_mid.jpg" srcset="images/Paint_lowres.png 384w, images/Paint_mid.jpg 1600w" sizes="(max-width: 640px) 100vw, 50vw" width="1600" height="900" alt="Car paint material study" loading="lazy" decoding="async"></a>
+          <figcaption><h3>Car Paint</h3><p>Modelling · Compositing</p></figcaption>
+        </figure>
+        <figure class="work" style="--ar: 2.1">
+          <a class="work-media" href="#/car-tyres" data-slug="car-tyres" data-type="img" data-title="Car Tyres" data-desc="Modelling · Compositing" data-preview="images/Tires_mid.jpg" data-pw="1600" data-full="images/Tires.png" data-w="2560" data-h="1440" data-alt="Detailed car tyre render"><img src="images/Tires_mid.jpg" srcset="images/Tires_lowres.png 384w, images/Tires_mid.jpg 1600w" sizes="(max-width: 640px) 100vw, 50vw" width="1600" height="900" alt="Detailed car tyre render" loading="lazy" decoding="async"></a>
+          <figcaption><h3>Car Tyres</h3><p>Modelling · Compositing</p></figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <figure class="work" style="--ar: 1.7778">
+          <a class="work-media" href="#/string" data-slug="string" data-type="video" data-title="String" data-desc="Geometry Nodes · Animation" data-preview="videos/String_mid.mp4" data-pw="1280" data-full="videos/String.mp4" data-w="2560" data-h="1440" aria-label="String (animation)"><video data-src="videos/String_lowres.mp4#t=0.1" data-mid="videos/String_mid.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></a>
+          <figcaption><h3>String</h3><p>Geometry Nodes · Animation</p></figcaption>
+        </figure>
+        <figure class="work" style="--ar: 1.7778">
+          <a class="work-media" href="#/sheet-music" data-slug="sheet-music" data-type="video" data-title="Sheet Music" data-desc="Animation · Rendering" data-preview="videos/Sheet%20Music_mid.mp4" data-pw="1280" data-full="videos/Sheet%20Music.mp4" data-w="2560" data-h="1440" aria-label="Sheet Music (animation)"><video data-src="videos/Sheet%20Music_lowres.mp4#t=0.1" data-mid="videos/Sheet%20Music_mid.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></a>
+          <figcaption><h3>Sheet Music</h3><p>Animation · Rendering</p></figcaption>
+        </figure>
+        <figure class="work" style="--ar: 1.7778">
+          <a class="work-media" href="#/lyric-simulation" data-slug="lyric-simulation" data-type="img" data-title="Lyric Simulation" data-desc="Simulation · Rendering" data-preview="images/cool_lyrics_mid.jpg" data-pw="1600" data-full="images/cool_lyrics.png" data-w="2560" data-h="1440" data-alt="Typographic lyric simulation still"><img src="images/cool_lyrics_mid.jpg" srcset="images/cool_lyrics_lowres.png 384w, images/cool_lyrics_mid.jpg 1600w" sizes="(max-width: 640px) 100vw, 34vw" width="1600" height="900" alt="Typographic lyric simulation still" loading="lazy" decoding="async"></a>
+          <figcaption><h3>Lyric Simulation</h3><p>Simulation · Rendering</p></figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <figure class="work" style="--ar: 1.9">
+          <a class="work-media" href="#/block-magic" data-slug="block-magic" data-type="img" data-title="Block Magic" data-desc="Geometry Nodes · Shading" data-preview="images/Purple_mid.jpg" data-pw="1600" data-full="images/Purple.png" data-w="2560" data-h="1440" data-alt="Purple abstract block render"><img src="images/Purple_mid.jpg" srcset="images/Purple_lowres.png 512w, images/Purple_mid.jpg 1600w" sizes="(max-width: 640px) 100vw, 50vw" width="1600" height="900" alt="Purple abstract block render" loading="lazy" decoding="async"></a>
+          <figcaption><h3>Block Magic</h3><p>Geometry Nodes · Shading</p></figcaption>
+        </figure>
+        <figure class="work" style="--ar: 1.3">
+          <a class="work-media" href="#/hexagon-stacks" data-slug="hexagon-stacks" data-type="video" data-title="Hexagon Stacks" data-desc="Geometry Nodes · Shading" data-preview="videos/Hexagon%20Stack_mid.mp4" data-pw="1280" data-full="videos/Hexagon%20Stack.mp4" data-w="2560" data-h="1440" aria-label="Hexagon Stacks (animation)"><video data-src="videos/Hexagon%20Stack_lowres.mp4#t=0.1" data-mid="videos/Hexagon%20Stack_mid.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></a>
+          <figcaption><h3>Hexagon Stacks</h3><p>Geometry Nodes · Shading</p></figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <figure class="work" style="--ar: 2.35">
+          <a class="work-media" href="#/blue-blocks" data-slug="blue-blocks" data-type="video" data-title="Blue Blocks" data-desc="Geometry Nodes · Shading" data-preview="videos/Blue%20Blocks_mid.mp4" data-pw="1280" data-full="videos/Blue%20Blocks.mp4" data-w="1920" data-h="1080" aria-label="Blue Blocks (animation)"><video data-src="videos/Blue%20Blocks_lowres.mp4#t=0.1" data-mid="videos/Blue%20Blocks_mid.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></a>
+          <figcaption><h3>Blue Blocks</h3><p>Geometry Nodes · Shading</p></figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <figure class="work" style="--ar: 0.8">
+          <a class="work-media" href="#/sign" data-slug="sign" data-type="img" data-title="Sign" data-desc="Shading · Rendering" data-preview="images/Dark_mid.jpg" data-pw="1600" data-full="images/Dark.png" data-w="4000" data-h="5000" data-alt="Moody neon sign render"><img src="images/Dark_mid.jpg" srcset="images/Dark_lowres.png 400w, images/Dark_mid.jpg 1600w" sizes="(max-width: 640px) 100vw, 34vw" width="1600" height="2000" alt="Moody neon sign render" loading="lazy" decoding="async"></a>
+          <figcaption><h3>Sign</h3><p>Shading · Rendering</p></figcaption>
+        </figure>
+        <figure class="work" style="--ar: 1.7778">
+          <a class="work-media" href="#/planet" data-slug="planet" data-type="video" data-title="Planet" data-desc="Geometry Nodes · Lighting" data-preview="videos/Planet_mid.mp4" data-pw="1280" data-full="videos/Planet.mp4" data-w="2560" data-h="1440" aria-label="Planet (animation)"><video data-src="videos/Planet_lowres.mp4#t=0.1" data-mid="videos/Planet_mid.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></a>
+          <figcaption><h3>Planet</h3><p>Geometry Nodes · Lighting</p></figcaption>
+        </figure>
+        <figure class="work" style="--ar: 1.7778">
+          <a class="work-media" href="#/cloth-simulation" data-slug="cloth-simulation" data-type="img" data-title="Cloth Simulation" data-desc="Simulation · Shading" data-preview="images/Cloth_mid.jpg" data-pw="1600" data-full="images/Cloth.png" data-w="5120" data-h="2880" data-alt="Draped cloth simulation render"><img src="images/Cloth_mid.jpg" srcset="images/Cloth_lowres.png 384w, images/Cloth_mid.jpg 1600w" sizes="(max-width: 640px) 100vw, 34vw" width="1600" height="900" alt="Draped cloth simulation render" loading="lazy" decoding="async"></a>
+          <figcaption><h3>Cloth Simulation</h3><p>Simulation · Shading</p></figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <figure class="work" style="--ar: 2.1">
+          <a class="work-media" href="#/dungeon" data-slug="dungeon" data-type="img" data-title="Dungeon" data-desc="Modelling · Lighting" data-preview="images/Modelling_mid.jpg" data-pw="1600" data-full="images/Modelling.png" data-w="2560" data-h="1440" data-alt="Dungeon environment render"><img src="images/Modelling_mid.jpg" srcset="images/Modelling_lowres.png 384w, images/Modelling_mid.jpg 1600w" sizes="(max-width: 640px) 100vw, 50vw" width="1600" height="900" alt="Dungeon environment render" loading="lazy" decoding="async"></a>
+          <figcaption><h3>Dungeon</h3><p>Modelling · Lighting</p></figcaption>
+        </figure>
+        <figure class="work" style="--ar: 1.35">
+          <a class="work-media" href="#/rigidbody-sim" data-slug="rigidbody-sim" data-type="video" data-title="Rigidbody Sim" data-desc="Simulation · Rendering" data-preview="videos/Rigidbody1_mid.mp4" data-pw="1280" data-full="videos/Rigidbody1.mp4" data-w="2560" data-h="1440" aria-label="Rigidbody Sim (animation)"><video data-src="videos/Rigidbody1_lowres.mp4#t=0.1" data-mid="videos/Rigidbody1_mid.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></a>
+          <figcaption><h3>Rigidbody Sim</h3><p>Simulation · Rendering</p></figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <figure class="work" style="--ar: 1.3">
+          <a class="work-media" href="#/sea-blocks" data-slug="sea-blocks" data-type="video" data-title="Sea Blocks" data-desc="Geometry Nodes · Shading" data-preview="videos/Sea_mid.mp4" data-pw="1280" data-full="videos/Sea.mp4" data-w="2560" data-h="1440" aria-label="Sea Blocks (animation)"><video data-src="videos/Sea_lowres.mp4#t=0.1" data-mid="videos/Sea_mid.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></a>
+          <figcaption><h3>Sea Blocks</h3><p>Geometry Nodes · Shading</p></figcaption>
+        </figure>
+        <figure class="work" style="--ar: 2.0">
+          <a class="work-media" href="#/title-image" data-slug="title-image" data-type="img" data-title="Title Image" data-desc="Geometry Nodes · Shading" data-preview="images/Title_mid.jpg" data-pw="1600" data-full="images/Title.png" data-w="2560" data-h="1440" data-alt="Title card render"><img src="images/Title_mid.jpg" srcset="images/Title_lowres.png 512w, images/Title_mid.jpg 1600w" sizes="(max-width: 640px) 100vw, 50vw" width="1600" height="900" alt="Title card render" loading="lazy" decoding="async"></a>
+          <figcaption><h3>Title Image</h3><p>Geometry Nodes · Shading</p></figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <figure class="work" style="--ar: 1.9">
+          <a class="work-media" href="#/lyric-visualiser" data-slug="lyric-visualiser" data-type="video" data-title="Lyric Visualiser" data-desc="Simulation · Rendering" data-preview="videos/Lyric%20Visualiser_mid.mp4" data-pw="1280" data-full="videos/Lyric%20Visualiser.mp4" data-w="2560" data-h="1440" aria-label="Lyric Visualiser (animation)"><video data-src="videos/Lyric%20Visualiser_lowres.mp4#t=0.1" data-mid="videos/Lyric%20Visualiser_mid.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></a>
+          <figcaption><h3>Lyric Visualiser</h3><p>Simulation · Rendering</p></figcaption>
+        </figure>
+        <figure class="work" style="--ar: 1.3">
+          <a class="work-media" href="#/turquoise" data-slug="turquoise" data-type="img" data-title="Turquoise" data-desc="Shading · Lighting" data-preview="images/Turquoise_mid.jpg" data-pw="1600" data-full="images/Turquoise.png" data-w="2560" data-h="1440" data-alt="Turquoise abstract render"><img src="images/Turquoise_mid.jpg" srcset="images/Turquoise_lowres.png 384w, images/Turquoise_mid.jpg 1600w" sizes="(max-width: 640px) 100vw, 50vw" width="1600" height="900" alt="Turquoise abstract render" loading="lazy" decoding="async"></a>
+          <figcaption><h3>Turquoise</h3><p>Shading · Lighting</p></figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <figure class="work" style="--ar: 1.3">
+          <a class="work-media" href="#/blocky-donuts" data-slug="blocky-donuts" data-type="img" data-title="Blocky Donuts" data-desc="Modelling · Geometry Nodes" data-preview="images/Blocky%20Donuts_mid.jpg" data-pw="1600" data-full="images/Blocky%20Donuts.png" data-w="2560" data-h="1440" data-alt="Voxel-style donut render"><img src="images/Blocky%20Donuts_mid.jpg" srcset="images/Blocky%20Donuts_lowres.png 384w, images/Blocky%20Donuts_mid.jpg 1600w" sizes="(max-width: 640px) 100vw, 50vw" width="1600" height="900" alt="Voxel-style donut render" loading="lazy" decoding="async"></a>
+          <figcaption><h3>Blocky Donuts</h3><p>Modelling · Geometry Nodes</p></figcaption>
+        </figure>
+        <figure class="work" style="--ar: 1.9">
+          <a class="work-media" href="#/original-donuts" data-slug="original-donuts" data-type="img" data-title="Original Donuts" data-desc="Modelling · Geometry Nodes" data-preview="images/Original%20Donut_mid.jpg" data-pw="1600" data-full="images/Original%20Donut.png" data-w="2560" data-h="1440" data-alt="Classic Blender donut render"><img src="images/Original%20Donut_mid.jpg" srcset="images/Original%20Donut_lowres.png 384w, images/Original%20Donut_mid.jpg 1600w" sizes="(max-width: 640px) 100vw, 50vw" width="1600" height="900" alt="Classic Blender donut render" loading="lazy" decoding="async"></a>
+          <figcaption><h3>Original Donuts</h3><p>Modelling · Geometry Nodes</p></figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <figure class="work" style="--ar: 2.0">
+          <a class="work-media" href="#/title-animation" data-slug="title-animation" data-type="video" data-title="Title Animation" data-desc="Geometry Nodes · Shading" data-preview="videos/TitleV2_mid.mp4" data-pw="1280" data-full="videos/TitleV2.mp4" data-w="2560" data-h="1440" aria-label="Title Animation (animation)"><video data-src="videos/TitleV2_lowres.mp4#t=0.1" data-mid="videos/TitleV2_mid.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></a>
+          <figcaption><h3>Title Animation</h3><p>Geometry Nodes · Shading</p></figcaption>
+        </figure>
+        <figure class="work" style="--ar: 1.3">
+          <a class="work-media" href="#/multiple-waveforms" data-slug="multiple-waveforms" data-type="video" data-title="Multiple Waveforms" data-desc="Modelling · Animation" data-preview="videos/Multiple%20Waveforms_mid.mp4" data-pw="1280" data-full="videos/Multiple%20Waveforms.mp4" data-w="2560" data-h="1440" aria-label="Multiple Waveforms (animation)"><video data-src="videos/Multiple%20Waveforms_lowres.mp4#t=0.1" data-mid="videos/Multiple%20Waveforms_mid.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></a>
+          <figcaption><h3>Multiple Waveforms</h3><p>Modelling · Animation</p></figcaption>
+        </figure>
+      </div>
+      </div>
+    </section>
 
-    <!-- Tall showcase: portraits flanking motion -->
-    <div class="row">
-      <figure class="work" style="--ar: 0.7048" tabindex="0"
-              data-full="images/Forest.png" data-type="img"
-              data-title="Forest" data-desc="Modelling · Lighting">
-        <img src="images/Forest_lowres.png" data-mid="images/Forest_mid.jpg" class="lod" width="1480" height="2100"
-             alt="Atmospheric forest scene" loading="lazy" decoding="async" />
-        <figcaption><h3>Forest</h3><p>Modelling · Lighting</p></figcaption>
-      </figure>
-      <figure class="work" style="--ar: 1.7778" tabindex="0"
-              data-full="videos/Spider.mp4" data-type="video"
-              data-title="Spider" data-desc="Modelling · Animation">
-        <video src="videos/Spider_lowres.mp4" data-mid="videos/Spider_mid.mp4" muted loop playsinline preload="metadata"></video>
-        <figcaption><h3>Spider</h3><p>Modelling · Animation</p></figcaption>
-      </figure>
-      <figure class="work" style="--ar: 0.8" tabindex="0"
-              data-full="images/Structure.png" data-type="img"
-              data-title="Structure" data-desc="Geometry Nodes · Lighting">
-        <img src="images/Structure_lowres.png" data-mid="images/Structure_mid.jpg" class="lod" width="1600" height="2000"
-             alt="Abstract architectural structure" loading="lazy" decoding="async" />
-        <figcaption><h3>Structure</h3><p>Geometry Nodes · Lighting</p></figcaption>
-      </figure>
-    </div>
+    <section class="about" id="about" aria-labelledby="about-h">
+      <span class="label">About</span>
+      <h2 id="about-h">Behind the renders</h2>
+      <p>I&rsquo;m Jonathan, a 3D artist working in Blender. I like building small worlds end to end &mdash; modelling and shading them, lighting them like film sets, and pushing simulations and geometry nodes until something unexpected happens.</p>
+      <ul class="toolkit" aria-label="Toolkit">
+        <li class="label">Blender</li>
+        <li class="label">Geometry Nodes</li>
+        <li class="label">Fluid &amp; Cloth Sim</li>
+        <li class="label">Lighting</li>
+        <li class="label">Shading</li>
+        <li class="label">Compositing</li>
+        <li class="label">Motion Tracking</li>
+      </ul>
+    </section>
 
-    <div class="row">
-      <figure class="work" style="--ar: 1.3" tabindex="0"
-              data-full="images/Paint.png" data-type="img"
-              data-title="Car Paint" data-desc="Modelling · Compositing">
-        <img src="images/Paint_lowres.png" data-mid="images/Paint_mid.jpg" class="lod" width="1600" height="900"
-             alt="Car paint material study" loading="lazy" decoding="async" />
-        <figcaption><h3>Car Paint</h3><p>Modelling · Compositing</p></figcaption>
-      </figure>
-      <figure class="work" style="--ar: 2.1" tabindex="0"
-              data-full="images/Tires.png" data-type="img"
-              data-title="Car Tyres" data-desc="Modelling · Compositing">
-        <img src="images/Tires_lowres.png" data-mid="images/Tires_mid.jpg" class="lod" width="1600" height="900"
-             alt="Detailed car tyre render" loading="lazy" decoding="async" />
-        <figcaption><h3>Car Tyres</h3><p>Modelling · Compositing</p></figcaption>
-      </figure>
-    </div>
-
-    <div class="row">
-      <figure class="work" style="--ar: 1.7778" tabindex="0"
-              data-full="videos/String.mp4" data-type="video"
-              data-title="String" data-desc="Geometry Nodes · Animation">
-        <video src="videos/String_lowres.mp4" data-mid="videos/String_mid.mp4" muted loop playsinline preload="metadata"></video>
-        <figcaption><h3>String</h3><p>Geometry Nodes · Animation</p></figcaption>
-      </figure>
-      <figure class="work" style="--ar: 1.7778" tabindex="0"
-              data-full="videos/Sheet Music.mp4" data-type="video"
-              data-title="Sheet Music" data-desc="Animation · Rendering">
-        <video src="videos/Sheet Music_lowres.mp4" data-mid="videos/Sheet Music_mid.mp4" muted loop playsinline preload="metadata"></video>
-        <figcaption><h3>Sheet Music</h3><p>Animation · Rendering</p></figcaption>
-      </figure>
-      <figure class="work" style="--ar: 1.7778" tabindex="0"
-              data-full="images/cool_lyrics.png" data-type="img"
-              data-title="Lyric Simulation" data-desc="Simulation · Rendering">
-        <img src="images/cool_lyrics_lowres.png" data-mid="images/cool_lyrics_mid.jpg" class="lod" width="1600" height="900"
-             alt="Typographic lyric simulation still" loading="lazy" decoding="async" />
-        <figcaption><h3>Lyric Simulation</h3><p>Simulation · Rendering</p></figcaption>
-      </figure>
-    </div>
-
-    <div class="row">
-      <figure class="work" style="--ar: 1.9" tabindex="0"
-              data-full="images/Purple.png" data-type="img"
-              data-title="Block Magic" data-desc="Geometry Nodes · Shading">
-        <img src="images/Purple_lowres.png" data-mid="images/Purple_mid.jpg" class="lod" width="1600" height="900"
-             alt="Purple abstract block render" loading="lazy" decoding="async" />
-        <figcaption><h3>Block Magic</h3><p>Geometry Nodes · Shading</p></figcaption>
-      </figure>
-      <figure class="work" style="--ar: 1.3" tabindex="0"
-              data-full="videos/Hexagon Stack.mp4" data-type="video"
-              data-title="Hexagon Stacks" data-desc="Geometry Nodes · Shading">
-        <video src="videos/Hexagon Stack_lowres.mp4" data-mid="videos/Hexagon Stack_mid.mp4" muted loop playsinline preload="metadata"></video>
-        <figcaption><h3>Hexagon Stacks</h3><p>Geometry Nodes · Shading</p></figcaption>
-      </figure>
-    </div>
-
-    <!-- Feature: solo cinematic band -->
-    <div class="row feature">
-      <figure class="work" style="--ar: 2.35" tabindex="0"
-              data-full="videos/Blue Blocks.mp4" data-type="video"
-              data-title="Blue Blocks" data-desc="Geometry Nodes · Shading">
-        <video src="videos/Blue Blocks_lowres.mp4" data-mid="videos/Blue Blocks_mid.mp4" muted loop playsinline preload="metadata"></video>
-        <figcaption><h3>Blue Blocks</h3><p>Geometry Nodes · Shading</p></figcaption>
-      </figure>
-    </div>
-
-    <div class="row">
-      <figure class="work" style="--ar: 0.8" tabindex="0"
-              data-full="images/Dark.png" data-type="img"
-              data-title="Sign" data-desc="Shading · Rendering">
-        <img src="images/Dark_lowres.png" data-mid="images/Dark_mid.jpg" class="lod" width="1600" height="2000"
-             alt="Moody neon sign render" loading="lazy" decoding="async" />
-        <figcaption><h3>Sign</h3><p>Shading · Rendering</p></figcaption>
-      </figure>
-      <figure class="work" style="--ar: 1.7778" tabindex="0"
-              data-full="videos/Planet.mp4" data-type="video"
-              data-title="Planet" data-desc="Geometry Nodes · Lighting">
-        <video src="videos/Planet_lowres.mp4" data-mid="videos/Planet_mid.mp4" muted loop playsinline preload="metadata"></video>
-        <figcaption><h3>Planet</h3><p>Geometry Nodes · Lighting</p></figcaption>
-      </figure>
-      <figure class="work" style="--ar: 1.7778" tabindex="0"
-              data-full="images/Cloth.png" data-type="img"
-              data-title="Cloth Simulation" data-desc="Simulation · Shading">
-        <img src="images/Cloth_lowres.png" data-mid="images/Cloth_mid.jpg" class="lod" width="1600" height="900"
-             alt="Draped cloth simulation render" loading="lazy" decoding="async" />
-        <figcaption><h3>Cloth Simulation</h3><p>Simulation · Shading</p></figcaption>
-      </figure>
-    </div>
-
-    <div class="row">
-      <figure class="work" style="--ar: 2.1" tabindex="0"
-              data-full="images/Modelling.png" data-type="img"
-              data-title="Dungeon" data-desc="Modelling · Lighting">
-        <img src="images/Modelling_lowres.png" data-mid="images/Modelling_mid.jpg" class="lod" width="1600" height="900"
-             alt="Dungeon environment render" loading="lazy" decoding="async" />
-        <figcaption><h3>Dungeon</h3><p>Modelling · Lighting</p></figcaption>
-      </figure>
-      <figure class="work" style="--ar: 1.3" tabindex="0"
-              data-full="images/fire_beauty_v01.png" data-type="img"
-              data-title="Fire Simulation" data-desc="Fluid Sim · Shading">
-        <img src="images/fire_beauty_v01_lowres.png" data-mid="images/fire_beauty_v01_mid.jpg" class="lod" width="1600" height="900"
-             alt="Fire simulation beauty render" loading="lazy" decoding="async" />
-        <figcaption><h3>Fire Simulation</h3><p>Fluid Sim · Shading</p></figcaption>
-      </figure>
-    </div>
-
-    <div class="row">
-      <figure class="work" style="--ar: 1.35" tabindex="0"
-              data-full="videos/Rigidbody1.mp4" data-type="video"
-              data-title="Rigidbody Sim" data-desc="Simulation · Rendering">
-        <video src="videos/Rigidbody1_lowres.mp4" data-mid="videos/Rigidbody1_mid.mp4" muted loop playsinline preload="metadata"></video>
-        <figcaption><h3>Rigidbody Sim</h3><p>Simulation · Rendering</p></figcaption>
-      </figure>
-      <figure class="work" style="--ar: 1.3" tabindex="0"
-              data-full="videos/Sea.mp4" data-type="video"
-              data-title="Sea Blocks" data-desc="Geometry Nodes · Shading">
-        <video src="videos/Sea_lowres.mp4" data-mid="videos/Sea_mid.mp4" muted loop playsinline preload="metadata"></video>
-        <figcaption><h3>Sea Blocks</h3><p>Geometry Nodes · Shading</p></figcaption>
-      </figure>
-      <figure class="work" style="--ar: 2.0" tabindex="0"
-              data-full="images/Title.png" data-type="img"
-              data-title="Title Image" data-desc="Geometry Nodes · Shading">
-        <img src="images/Title_lowres.png" data-mid="images/Title_mid.jpg" class="lod" width="1600" height="900"
-             alt="Title card render" loading="lazy" decoding="async" />
-        <figcaption><h3>Title Image</h3><p>Geometry Nodes · Shading</p></figcaption>
-      </figure>
-    </div>
-
-    <div class="row">
-      <figure class="work" style="--ar: 1.9" tabindex="0"
-              data-full="videos/Lyric Visualiser.mp4" data-type="video"
-              data-title="Lyric Visualiser" data-desc="Simulation · Rendering">
-        <video src="videos/Lyric Visualiser_lowres.mp4" data-mid="videos/Lyric Visualiser_mid.mp4" muted loop playsinline preload="metadata"></video>
-        <figcaption><h3>Lyric Visualiser</h3><p>Simulation · Rendering</p></figcaption>
-      </figure>
-      <figure class="work" style="--ar: 1.3" tabindex="0"
-              data-full="videos/Motion Tracking.mp4" data-type="video"
-              data-title="Motion Tracking" data-desc="VFX · Modelling">
-        <video src="videos/Motion Tracking_lowres.mp4" data-mid="videos/Motion Tracking_mid.mp4" muted loop playsinline preload="metadata"></video>
-        <figcaption><h3>Motion Tracking</h3><p>VFX · Modelling</p></figcaption>
-      </figure>
-    </div>
-
-    <div class="row">
-      <figure class="work" style="--ar: 1.3" tabindex="0"
-              data-full="images/Blocky Donuts.png" data-type="img"
-              data-title="Blocky Donuts" data-desc="Modelling · Geometry Nodes">
-        <img src="images/Blocky Donuts_lowres.png" data-mid="images/Blocky Donuts_mid.jpg" class="lod" width="1600" height="900"
-             alt="Voxel-style donut render" loading="lazy" decoding="async" />
-        <figcaption><h3>Blocky Donuts</h3><p>Modelling · Geometry Nodes</p></figcaption>
-      </figure>
-      <figure class="work" style="--ar: 1.9" tabindex="0"
-              data-full="images/Original Donut.png" data-type="img"
-              data-title="Original Donuts" data-desc="Modelling · Geometry Nodes">
-        <img src="images/Original Donut_lowres.png" data-mid="images/Original Donut_mid.jpg" class="lod" width="1600" height="900"
-             alt="Classic Blender donut render" loading="lazy" decoding="async" />
-        <figcaption><h3>Original Donuts</h3><p>Modelling · Geometry Nodes</p></figcaption>
-      </figure>
-      <figure class="work" style="--ar: 1.3" tabindex="0"
-              data-full="images/Turquoise.png" data-type="img"
-              data-title="Turquoise" data-desc="Shading · Lighting">
-        <img src="images/Turquoise_lowres.png" data-mid="images/Turquoise_mid.jpg" class="lod" width="1600" height="900"
-             alt="Turquoise abstract render" loading="lazy" decoding="async" />
-        <figcaption><h3>Turquoise</h3><p>Shading · Lighting</p></figcaption>
-      </figure>
-    </div>
-
-    <div class="row">
-      <figure class="work" style="--ar: 2.0" tabindex="0"
-              data-full="videos/TitleV2.mp4" data-type="video"
-              data-title="Title Animation" data-desc="Geometry Nodes · Shading">
-        <video src="videos/TitleV2_lowres.mp4" data-mid="videos/TitleV2_mid.mp4" muted loop playsinline preload="metadata"></video>
-        <figcaption><h3>Title Animation</h3><p>Geometry Nodes · Shading</p></figcaption>
-      </figure>
-      <figure class="work" style="--ar: 1.3" tabindex="0"
-              data-full="videos/Multiple Waveforms.mp4" data-type="video"
-              data-title="Multiple Waveforms" data-desc="Modelling · Animation">
-        <video src="videos/Multiple Waveforms_lowres.mp4" data-mid="videos/Multiple Waveforms_mid.mp4" muted loop playsinline preload="metadata"></video>
-        <figcaption><h3>Multiple Waveforms</h3><p>Modelling · Animation</p></figcaption>
-      </figure>
-    </div>
-
+    <section class="contact" id="contact" aria-labelledby="contact-h">
+      <span class="label">Contact</span>
+      <h2 id="contact-h">Let&rsquo;s make something.</h2>
+      <a class="email" href="mailto:contact@jonathanbeesleyportfolio.com">contact@jonathanbeesleyportfolio.com</a>
+    </section>
   </main>
-
-  <section class="about">
-    <span class="eyebrow">About</span>
-    <h2>Behind the renders</h2>
-    <p>I&rsquo;m Jonathan, a 3D artist working in Blender. I like building small worlds end to end &mdash; modelling and shading them, lighting them like film sets, and pushing simulations and geometry nodes until something unexpected happens.</p>
-    <ul class="toolkit">
-      <li>Blender</li>
-      <li>Geometry Nodes</li>
-      <li>Fluid &amp; Cloth Sim</li>
-      <li>Lighting</li>
-      <li>Shading</li>
-      <li>Compositing</li>
-      <li>Motion Tracking</li>
-    </ul>
-  </section>
-
-  <section class="contact">
-    <h2>Let&rsquo;s make something.</h2>
-    <a class="email" href="mailto:contact@jonathanbeesleyportfolio.com">contact@jonathanbeesleyportfolio.com</a>
-  </section>
 
   <footer>
     <span>&copy; 2026 Jonathan Beesley</span>
     <span>Built with Blender</span>
   </footer>
 
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Media viewer" aria-hidden="true">
-    <div class="lightbox-ambient" id="lightboxAmbient" aria-hidden="true"></div>
-    <div class="lightbox-media" id="lightboxMedia"></div>
-    <div class="lightbox-caption" id="lightboxCaption"></div>
-    <div class="lightbox-count" id="lightboxCount" aria-hidden="true"></div>
-    <button class="lightbox-close" aria-label="Close">&#10005;</button>
-    <button class="lightbox-prev" aria-label="Previous">&#8592;</button>
-    <button class="lightbox-next" aria-label="Next">&#8594;</button>
+  <div class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden>
+    <div class="detail-bar">
+      <button type="button" class="detail-close" aria-label="Close and return to all work">&larr;<span class="detail-close-text">&nbsp; All work</span></button>
+      <div class="pager">
+        <button type="button" class="detail-prev" aria-label="Previous piece">&larr;</button>
+        <span class="label" id="detailCount" aria-live="polite"></span>
+        <button type="button" class="detail-next" aria-label="Next piece">&rarr;</button>
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-stage" id="detailStage"></div>
+      <div class="detail-head">
+        <span class="label" id="detailDesc"></span>
+        <h2 id="detailTitle"></h2>
+        <a id="detailFull" href="#" target="_blank" rel="noopener">Full resolution &#8599;</a>
+      </div>
+      <section class="breakdowns" id="detailBreakdowns" aria-label="Breakdown" hidden>
+        <span class="label">Breakdown</span>
+        <div class="bd-list" id="detailBdList"></div>
+      </section>
+    </div>
   </div>
-
-  <div class="cursor-pill" id="cursorPill" aria-hidden="true">View&nbsp;&#8599;</div>
 
   <script>
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) {
-      const heroVideo = document.querySelector('.hero video');
-      if (heroVideo) { heroVideo.removeAttribute('autoplay'); heroVideo.pause(); }
-    }
+
+    /* ----- Breakdown tiles for the detail view -----
+       Add entries keyed by a piece's slug (the part after #/ in its link).
+       They appear under the main render, alternating sides, in this order.
+       Export each image at ~1600px wide as a JPG, e.g.
+       'car-rendering': [
+         { src: 'images/breakdowns/car-rendering-wire.jpg', w: 1600, h: 675,
+           label: 'Wireframe', title: 'Topology', text: 'Short note.', alt: 'Wireframe of the car model' },
+         { src: 'images/breakdowns/car-rendering-clay.jpg', w: 1600, h: 675,
+           label: 'Clay', title: 'Lighting pass', text: 'Short note.', alt: 'Clay render of the car' },
+       ],
+    */
+    const BREAKDOWNS = {};
+
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
     }
 
-    /* ----- Nav: translucent blur, hide on scroll down / reveal on scroll up,
-             plus a hairline reading-progress bar ----- */
+    /* ----- Nav: solid background once the page has scrolled ----- */
     const nav = document.getElementById('nav');
-    const progress = document.getElementById('progress');
-    let navTicking = false;
-    let lastScrollY = window.scrollY;
-    function updateNav() {
-      const y = window.scrollY;
-      nav.classList.toggle('scrolled', y > 40);
-      nav.classList.toggle('hidden', y > lastScrollY && y > 320);
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      progress.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
-      lastScrollY = y;
-      navTicking = false;
-    }
-    window.addEventListener('scroll', () => {
-      if (!navTicking) { requestAnimationFrame(updateNav); navTicking = true; }
-    }, { passive: true });
+    const updateNav = () => nav.classList.toggle('scrolled', window.scrollY > 40);
+    window.addEventListener('scroll', updateNav, { passive: true });
     updateNav();
 
-    /* ----- Hero parallax ----- */
-    const heroContent = document.getElementById('heroContent');
-    if (!reducedMotion) {
-      let heroTicking = false;
-      window.addEventListener('scroll', () => {
-        if (heroTicking) return;
-        heroTicking = true;
-        requestAnimationFrame(() => {
-          const y = window.scrollY;
-          if (y < window.innerHeight) {
-            heroContent.style.transform = `translateY(${y * 0.28}px)`;
-            heroContent.style.opacity = Math.max(0, 1 - y / (window.innerHeight * 0.7));
-          }
-          heroTicking = false;
-        });
-      }, { passive: true });
+    /* ----- Videos: load when near, play only while on screen ----- */
+    const openingVideo = document.querySelector('.opening video');
+    if (reducedMotion && openingVideo) { openingVideo.removeAttribute('autoplay'); openingVideo.pause(); }
+
+    const lazyVideos = Array.from(document.querySelectorAll('video[data-src]'));
+    const onScreenVideos = lazyVideos.concat(openingVideo ? [openingVideo] : []);
+
+    function loadVideo(v) {
+      if (v.getAttribute('src') || !v.dataset.src) return;
+      v.preload = reducedMotion ? 'metadata' : 'auto';
+      v.src = v.dataset.src;
     }
 
-    /* ----- Editorial index numbers on each piece ----- */
-    const works = Array.from(document.querySelectorAll('.work'));
-    works.forEach((w, i) => {
-      const idx = document.createElement('span');
-      idx.className = 'idx';
-      idx.textContent = String(i + 1).padStart(2, '0');
-      w.appendChild(idx);
-    });
-
-    /* ----- Scroll reveal with per-row stagger ----- */
-    if (!reducedMotion && 'IntersectionObserver' in window) {
-      works.forEach(w => {
-        w.classList.add('reveal');
-        const idx = Array.from(w.parentElement.children).indexOf(w);
-        w.style.setProperty('--delay', `${idx * 0.1}s`);
-      });
-      const revealObserver = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('in-view');
-            revealObserver.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.12, rootMargin: '0px 0px -4% 0px' });
-      works.forEach(w => revealObserver.observe(w));
-    }
-
-    /* ----- Play gallery videos only while on screen ----- */
-    const galleryVideos = document.querySelectorAll('#gallery video');
-    if ('IntersectionObserver' in window) {
-      const videoObserver = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-          const v = entry.target;
-          if (entry.isIntersecting) v.play().catch(() => {});
-          else v.pause();
-        });
-      }, { threshold: 0.3 });
-      galleryVideos.forEach(v => videoObserver.observe(v));
-    } else {
-      galleryVideos.forEach(v => v.play().catch(() => {}));
-    }
-
-    /* ----- LoD: upgrade media from low-res to mid-res as it nears the viewport ----- */
-    const lodMedia = Array.from(document.querySelectorAll('#gallery [data-mid]'));
+    /* Grid videos start on the _lowres file, then switch to _mid once buffered */
     const LOD_CONCURRENCY = 2;
     const lodQueue = [];
     let lodActive = 0;
-
     function lodPump() {
       while (lodActive < LOD_CONCURRENCY && lodQueue.length) {
-        const el = lodQueue.shift();
+        const v = lodQueue.shift();
         lodActive++;
-        lodUpgrade(el)
-          .catch(() => {})
-          .finally(() => { lodActive--; lodPump(); });
+        lodUpgrade(v).catch(() => {}).finally(() => { lodActive--; lodPump(); });
       }
     }
-
     function lodUpgrade(el) {
-      const mid = el.dataset.mid;
-      if (el.tagName === 'IMG') {
-        return new Promise((resolve, reject) => {
-          const pre = new Image();
-          pre.onload = () => {
-            el.src = mid;
-            // Wait for the sharp frame to decode before removing the blur, so
-            // the unblur transition animates over the new image, not the old.
-            const reveal = () => { el.classList.remove('lod'); resolve(); };
-            if (el.decode) el.decode().then(reveal, reveal); else reveal();
-          };
-          pre.onerror = reject;
-          pre.src = mid;
-        });
-      }
-      // Video: buffer via a hidden preloader element (works on file:// where fetch is
-      // CORS-blocked), then swap the src and resume playback position.
       return new Promise((resolve, reject) => {
         const pre = document.createElement('video');
         pre.muted = true;
@@ -1226,7 +864,7 @@
           pre.oncanplaythrough = null;
           const t = el.currentTime;
           const wasPlaying = !el.paused;
-          el.src = mid;
+          el.src = el.dataset.mid;
           el.addEventListener('loadedmetadata', () => { el.currentTime = t; }, { once: true });
           if (wasPlaying) el.play().catch(() => {});
           pre.removeAttribute('src');
@@ -1234,230 +872,212 @@
           resolve();
         };
         pre.onerror = reject;
-        pre.src = mid;
+        pre.src = el.dataset.mid;
       });
     }
 
     if ('IntersectionObserver' in window) {
-      const lodObserver = new IntersectionObserver(entries => {
+      const nearObserver = new IntersectionObserver(entries => {
         entries.forEach(entry => {
           if (!entry.isIntersecting) return;
-          lodObserver.unobserve(entry.target);
-          lodQueue.push(entry.target);
-          lodPump();
+          const v = entry.target;
+          nearObserver.unobserve(v);
+          loadVideo(v);
+          if (v.dataset.mid) { lodQueue.push(v); lodPump(); }
         });
       }, { rootMargin: '400px 0px' });
-      lodMedia.forEach(el => lodObserver.observe(el));
+      lazyVideos.forEach(v => nearObserver.observe(v));
+
+      const playObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          const v = entry.target;
+          if (entry.isIntersecting && !reducedMotion) { loadVideo(v); v.play().catch(() => {}); }
+          else v.pause();
+        });
+      }, { threshold: 0.3 });
+      onScreenVideos.forEach(v => playObserver.observe(v));
     } else {
-      lodQueue.push(...lodMedia);
-      lodPump();
+      lazyVideos.forEach(v => { loadVideo(v); if (!reducedMotion) v.play().catch(() => {}); });
     }
 
-    /* ----- Lightbox ----- */
-    const lightbox = document.getElementById('lightbox');
-    const lightboxMedia = document.getElementById('lightboxMedia');
-    const lightboxCaption = document.getElementById('lightboxCaption');
-    const lightboxAmbient = document.getElementById('lightboxAmbient');
-    const lightboxCount = document.getElementById('lightboxCount');
-    let currentIndex = -1;
+    /* ----- Piece detail: one view, addressed as #/slug ----- */
+    const works = Array.from(document.querySelectorAll('a[data-slug]'));
+    const bySlug = new Map(works.map((a, i) => [a.dataset.slug, i]));
+    const detail = document.getElementById('detail');
+    const stage = document.getElementById('detailStage');
+    const titleEl = document.getElementById('detailTitle');
+    const descEl = document.getElementById('detailDesc');
+    const countEl = document.getElementById('detailCount');
+    const fullLink = document.getElementById('detailFull');
+    const bdSection = document.getElementById('detailBreakdowns');
+    const bdList = document.getElementById('detailBdList');
+    const closeBtn = detail.querySelector('.detail-close');
+    const baseTitle = document.title;
+    const STAGE_CHROME = 260;   // px kept free for the bar and headline above the fold
+    let current = -1;
+    let openedInPage = false;
+    let closeTimer = null;
 
-    // The page thumbnail is the cheapest ambient source: already loaded,
-    // low-res, and the heavy blur hides the quality anyway.
-    function setAmbient(item) {
-      lightboxAmbient.innerHTML = '';
-      const thumb = item.querySelector('img, video');
-      if (!thumb) return;
-      let amb;
-      if (thumb.tagName === 'VIDEO') {
-        amb = document.createElement('video');
-        amb.src = thumb.currentSrc || thumb.src;
-        amb.muted = true;
-        amb.loop = true;
-        amb.playsInline = true;
-        amb.autoplay = true;
-        amb.play().catch(() => {});
-      } else {
-        amb = document.createElement('img');
-        amb.src = thumb.currentSrc || thumb.src;
-        amb.alt = '';
-      }
-      lightboxAmbient.appendChild(amb);
-      return amb;
-    }
-
-    // Slave the ambient copy to the main video so the glow stays in step
-    // through pause, seek, rate changes, and loop wrap-around.
-    function syncAmbient(media, amb) {
-      amb.autoplay = false;
-      amb.loop = false;
-      amb.pause();
-      const matchTime = () => { amb.currentTime = media.currentTime; };
-      media.addEventListener('play', () => { matchTime(); amb.play().catch(() => {}); });
-      media.addEventListener('pause', () => { amb.pause(); matchTime(); });
-      media.addEventListener('seeking', matchTime);
-      media.addEventListener('ratechange', () => { amb.playbackRate = media.playbackRate; });
-      media.addEventListener('timeupdate', () => {
-        if (Math.abs(amb.currentTime - media.currentTime) > 0.3) {
-          matchTime();
-          if (!media.paused && amb.paused) amb.play().catch(() => {});
-        }
+    function renderBreakdowns(slug) {
+      const items = BREAKDOWNS[slug] || [];
+      bdList.replaceChildren();
+      bdSection.hidden = items.length === 0;
+      items.forEach(b => {
+        const fig = document.createElement('figure');
+        fig.className = 'bd';
+        const im = document.createElement('img');
+        im.src = b.src; im.width = b.w; im.height = b.h;
+        im.alt = b.alt || ''; im.loading = 'lazy'; im.decoding = 'async';
+        const cap = document.createElement('figcaption');
+        const lab = document.createElement('span');
+        lab.className = 'label'; lab.textContent = b.label || '';
+        cap.append(lab);
+        if (b.title) { const h = document.createElement('h3'); h.textContent = b.title; cap.append(h); }
+        if (b.text) { const p = document.createElement('p'); p.textContent = b.text; cap.append(p); }
+        fig.append(im, cap);
+        bdList.append(fig);
       });
     }
 
-    function preloadNeighbours(index) {
-      [index - 1, index + 1].forEach(i => {
-        const item = works[(i + works.length) % works.length];
-        if (item.dataset.type === 'img') new Image().src = item.dataset.full;
-      });
-    }
-
-    let lastTrigger = null;
-    function openLightbox(index) {
-      if (!lightbox.classList.contains('active')) lastTrigger = document.activeElement;
-      currentIndex = (index + works.length) % works.length;
-      const item = works[currentIndex];
-      lightboxMedia.innerHTML = '';
+    function render(i) {
+      current = i;
+      const d = works[i].dataset;
+      const w = Number(d.w), h = Number(d.h), pw = Number(d.pw), ratio = w / h;
+      const dpr = window.devicePixelRatio || 1;
+      const shownWidth = Math.min(window.innerWidth, (window.innerHeight - STAGE_CHROME) * ratio) * dpr;
+      // Only fetch the full-size master when the screen would actually show the extra detail
+      const wantFull = pw < w && shownWidth > pw * 1.1;
 
       let media;
-      if (item.dataset.type === 'video') {
+      if (d.type === 'video') {
         media = document.createElement('video');
-        media.src = item.dataset.full;
-        media.controls = true;
-        media.autoplay = true;
-        media.loop = true;
         media.muted = true;
+        media.loop = true;
         media.playsInline = true;
+        media.controls = true;
+        media.autoplay = !reducedMotion;
+        media.preload = reducedMotion ? 'metadata' : 'auto';
+        media.setAttribute('aria-label', d.title);
+        media.src = wantFull ? d.full : d.preview;
       } else {
-        media = document.createElement('img');
-        media.src = item.dataset.full;
-        media.alt = item.dataset.title;
+        media = new Image();
+        media.alt = d.alt || d.title;
+        media.decoding = 'async';
+        media.src = d.preview;          // already cached from the page
+        if (wantFull) {
+          const full = new Image();
+          full.onload = () => { if (current === i) media.src = d.full; };
+          full.src = d.full;
+        }
       }
-      lightboxMedia.appendChild(media);
-      const amb = setAmbient(item);
-      if (amb && amb.tagName === 'VIDEO' && media.tagName === 'VIDEO') {
-        syncAmbient(media, amb);
-      }
+      media.width = w;
+      media.height = h;
+      media.style.aspectRatio = `${w} / ${h}`;
+      media.style.width = `min(100%, calc((100svh - ${STAGE_CHROME}px) * ${ratio.toFixed(4)}))`;
+      stage.replaceChildren(media);
 
-      lightboxCaption.innerHTML = '';
-      const h3 = document.createElement('h3');
-      h3.textContent = item.dataset.title;
-      const p = document.createElement('p');
-      p.textContent = item.dataset.desc;
-      lightboxCaption.append(h3, p);
-      lightboxCount.textContent = `${currentIndex + 1} / ${works.length}`;
-      preloadNeighbours(currentIndex);
+      titleEl.textContent = d.title;
+      descEl.textContent = d.desc;
+      fullLink.href = d.full;
+      fullLink.textContent = d.type === 'video' ? 'Full-quality video \u2197' : 'Full resolution \u2197';
+      countEl.textContent = `${i + 1} / ${works.length}`;
+      renderBreakdowns(d.slug);
+      detail.scrollTop = 0;
+      document.title = `${d.title} — Jonathan Beesley`;
 
-      const wasOpen = lightbox.classList.contains('active');
-      lightbox.classList.add('active');
-      lightbox.setAttribute('aria-hidden', 'false');
-      document.documentElement.classList.add('lightbox-open');
-      if (!wasOpen) document.querySelector('.lightbox-close').focus();
-    }
-
-    function closeLightbox() {
-      lightbox.classList.remove('active');
-      lightbox.setAttribute('aria-hidden', 'true');
-      document.documentElement.classList.remove('lightbox-open');
-      if (lastTrigger && lastTrigger.focus) lastTrigger.focus({ preventScroll: true });
-      lastTrigger = null;
-      lightboxMedia.innerHTML = '';
-      lightboxAmbient.innerHTML = '';
-      currentIndex = -1;
-    }
-
-    works.forEach((item, i) => {
-      item.setAttribute('role', 'button');
-      item.setAttribute('aria-haspopup', 'dialog');
-      item.setAttribute('aria-label', `${item.dataset.title} — ${item.dataset.desc}. Open ${item.dataset.type === 'video' ? 'video' : 'image'}`);
-      item.addEventListener('click', () => openLightbox(i));
-      item.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(i); }
+      [i - 1, i + 1].forEach(n => {
+        const nd = works[(n + works.length) % works.length].dataset;
+        if (nd.type === 'img') new Image().src = nd.preview;
       });
-    });
+    }
 
-    document.querySelector('.lightbox-close').addEventListener('click', closeLightbox);
-    document.querySelector('.lightbox-prev').addEventListener('click', e => {
-      e.stopPropagation(); openLightbox(currentIndex - 1);
-    });
-    document.querySelector('.lightbox-next').addEventListener('click', e => {
-      e.stopPropagation(); openLightbox(currentIndex + 1);
-    });
+    function openDetail(i) {
+      clearTimeout(closeTimer);
+      const wasOpen = detail.classList.contains('open');
+      if (!wasOpen) {
+        detail.hidden = false;
+        document.documentElement.classList.add('detail-open');
+        requestAnimationFrame(() => detail.classList.add('open'));
+      }
+      render(i);
+      if (!wasOpen) closeBtn.focus({ preventScroll: true });
+    }
 
-    lightbox.addEventListener('click', e => {
-      if (e.target === lightbox || e.target === lightboxMedia) closeLightbox();
-    });
+    function closeDetail() {
+      if (!detail.classList.contains('open') && detail.hidden) return;
+      const slug = current >= 0 ? works[current].dataset.slug : null;
+      detail.classList.remove('open');
+      document.documentElement.classList.remove('detail-open');
+      document.title = baseTitle;
+      current = -1;
+      openedInPage = false;
+      closeTimer = setTimeout(() => {
+        detail.hidden = true;
+        stage.replaceChildren();
+        bdList.replaceChildren();
+      }, reducedMotion ? 0 : 300);
+      // Return focus to the piece last shown, scrolling to it if needed,
+      // so paging through the detail view leaves you at that piece on the page
+      if (slug) works[bySlug.get(slug)].focus();
+    }
+
+    function route() {
+      const m = location.hash.match(/^#\/([\w-]+)$/);
+      if (m && bySlug.has(m[1])) openDetail(bySlug.get(m[1]));
+      else closeDetail();
+    }
+
+    function requestClose() {
+      if (openedInPage) history.back();
+      else {
+        history.replaceState(null, '', location.pathname + location.search);
+        closeDetail();
+      }
+    }
+
+    function step(delta) {
+      const i = (current + delta + works.length) % works.length;
+      location.replace(`#/${works[i].dataset.slug}`);
+    }
+
+    works.forEach(a => a.addEventListener('click', () => { openedInPage = true; }));
+    window.addEventListener('hashchange', route);
+    closeBtn.addEventListener('click', requestClose);
+    detail.querySelector('.detail-prev').addEventListener('click', () => step(-1));
+    detail.querySelector('.detail-next').addEventListener('click', () => step(1));
 
     document.addEventListener('keydown', e => {
-      if (!lightbox.classList.contains('active')) return;
-      if (e.key === 'Escape') closeLightbox();
-      else if (e.key === 'ArrowLeft') openLightbox(currentIndex - 1);
-      else if (e.key === 'ArrowRight') openLightbox(currentIndex + 1);
+      if (detail.hidden || !detail.classList.contains('open')) return;
+      const inVideo = document.activeElement && document.activeElement.tagName === 'VIDEO';
+      if (e.key === 'Escape') { e.preventDefault(); requestClose(); }
+      else if (e.key === 'ArrowLeft' && !inVideo) step(-1);
+      else if (e.key === 'ArrowRight' && !inVideo) step(1);
       else if (e.key === 'Tab') {
         // keep keyboard focus inside the dialog
-        const f = [...lightbox.querySelectorAll('button, video[controls]')];
+        const f = Array.from(detail.querySelectorAll('button, a[href], video[controls]'));
         if (!f.length) return;
         const first = f[0], last = f[f.length - 1];
-        if (!lightbox.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+        if (!detail.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
         else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       }
     });
 
-    /* ----- Swipe between works on touch ----- */
-    let touchX = null;
-    let touchY = null;
-    lightbox.addEventListener('touchstart', e => {
+    /* Swipe between pieces on touch */
+    let touchX = null, touchY = null;
+    stage.addEventListener('touchstart', e => {
       touchX = e.changedTouches[0].clientX;
       touchY = e.changedTouches[0].clientY;
     }, { passive: true });
-    lightbox.addEventListener('touchend', e => {
+    stage.addEventListener('touchend', e => {
       if (touchX === null) return;
       const dx = e.changedTouches[0].clientX - touchX;
       const dy = e.changedTouches[0].clientY - touchY;
       touchX = touchY = null;
-      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-        openLightbox(dx < 0 ? currentIndex + 1 : currentIndex - 1);
-      }
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
     }, { passive: true });
 
-    /* ----- "View" pill that trails the cursor over gallery works ----- */
-    const pill = document.getElementById('cursorPill');
-    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    if (finePointer && !reducedMotion) {
-      document.body.classList.add('pill-live');
-      let px = -100, py = -100, tx = -100, ty = -100, pillRaf = null;
-      const pillTick = () => {
-        px += (tx - px) * 0.22;
-        py += (ty - py) * 0.22;
-        pill.style.left = `${px}px`;
-        pill.style.top = `${py}px`;
-        if (Math.abs(tx - px) + Math.abs(ty - py) > 0.3) {
-          pillRaf = requestAnimationFrame(pillTick);
-        } else {
-          pillRaf = null;
-        }
-      };
-      document.addEventListener('mousemove', e => {
-        tx = e.clientX;
-        ty = e.clientY;
-        const overWork = e.target instanceof Element && e.target.closest('.work');
-        pill.classList.toggle('on', !!overWork && !lightbox.classList.contains('active'));
-        if (!pillRaf) pillRaf = requestAnimationFrame(pillTick);
-      }, { passive: true });
-    }
-
-    /* ----- Magnetic email link ----- */
-    const email = document.querySelector('.contact .email');
-    if (email && finePointer && !reducedMotion) {
-      const strength = 0.3;
-      email.addEventListener('mousemove', e => {
-        const r = email.getBoundingClientRect();
-        const x = e.clientX - (r.left + r.width / 2);
-        const y = e.clientY - (r.top + r.height / 2);
-        email.style.transform = `translate(${x * strength}px, ${y * strength}px)`;
-      });
-      email.addEventListener('mouseleave', () => { email.style.transform = ''; });
-    }
+    route();   // open straight away when the page is loaded with #/slug
   </script>
 
 </body>
